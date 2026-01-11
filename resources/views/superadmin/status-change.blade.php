@@ -48,8 +48,6 @@
             margin-bottom: 10px;
         }
 
-
-
         .form-group {
             margin-bottom: 15px;
         }
@@ -89,8 +87,6 @@
             background-color: #bb2d3b;
         }
     </style>
-
-
 </head>
 
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
@@ -158,7 +154,6 @@
                             </div>
                         </li>
 
-
                         <li class="nav-item">
                             <div class="d-flex justify-content-between mb-3">
                                 <a href="{{ url('/technicians') }}"
@@ -168,8 +163,6 @@
                                 </a>
                             </div>
                         </li>
-
-
 
                         <!-- Additional Menu Items -->
                         <li class="nav-item">
@@ -184,8 +177,8 @@
                 </nav>
             </div>
         </aside>
-        <main class="app-main">
 
+        <main class="app-main">
             <div class="app-content">
                 <div class="container-fluid">
                     <div class="row">
@@ -281,25 +274,19 @@
                                                     </button>
                                                 @endif
                                             </td>
-
                                         </tr>
                                     @endforeach
                                 </tbody>
                             </table>
-
                             {{-- End table --}}
                         </div>
                     </div>
                 </div>
             </div>
         </main>
+
         <footer class="app-footer">
             <div class="float-end d-none d-sm-inline">Anything you want</div>
-                                {{-- success: function(response) {
-
-                        alert('👨‍🔧 Technician updated successfully!');
-
-                    }, --}}
             <strong>
                 Copyright &copy; 2025&nbsp;
                 <a href="https://github.com/FerdausAhmedNasim" target="_blank" class="text-decoration-none">Ferdaus
@@ -308,101 +295,79 @@
             @Ferdaus Ahmed Nasim. A Laravel Developer. All rights reserved.
         </footer>
     </div>
+
     <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-       <!-- jQuery -->
-
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
     <script>
-
         $(document).ready(function() {
-
-            // ✅ STATUS CHANGE
-
+            // ============================================
+            // Handle STATUS Change (logs to report_status_logs)
+            // ============================================
             $('.status-select').on('change', function() {
-
-                let id = $(this).data('id');
-
+                let reportId = $(this).data('id');
                 let status = $(this).val();
+                let technicianId = $(this).closest('tr').find('.technician-select').val();
+
+                if (status === '') {
+                    alert('⚠️ Please select a valid status');
+                    return;
+                }
 
                 $.ajax({
-
-                    url: `/status-change/${id}`,
-
-                    method: 'PUT',
-
+                    url: `/status-change/${reportId}`,
+                    type: 'PUT',
                     data: {
-
                         _token: $('meta[name="csrf-token"]').attr('content'),
-
-                        status: status
-
+                        status: status,
+                        technician_id: technicianId
                     },
-
-                
-                    error: function() {
-
-                        alert('❌ Something went wrong while updating status!');
-
-                    }
-
-                });
-
-            });
-
-
-
-            // ✅ TECHNICIAN CHANGE
-
-            $('.technician-select').on('change', function() {
-
-                let id = $(this).data('id');
-
-                let technician_id = $(this).val();
-
-
-
-                $.ajax({
-
-                    url: `/status-change/${id}`,
-
-                    method: 'PUT',
-
-                    data: {
-
-                        _token: $('meta[name="csrf-token"]').attr('content'),
-
-                        technician_id: technician_id
-
+                    success: function(res) {
+                        if (res.success) {
+                            alert('✅ Status updated & logged successfully');
+                        }
                     },
-
-                    success: function(response) {
-
-                        alert('👨‍🔧 Technician updated successfully!');
-
-                    },
-
                     error: function(xhr) {
-
-                        alert('❌ Something went wrong while updating technician!');
-
                         console.log(xhr.responseText);
-
+                        alert('❌ Something went wrong while updating status!');
                     }
-
                 });
-
             });
 
-        });
+            // ============================================
+            // Handle TECHNICIAN Change (also logs to report_status_logs)
+            // ============================================
+            $('.technician-select').on('change', function() {
+                let reportId = $(this).data('id');
+                let technicianId = $(this).val();
+                let status = $(this).closest('tr').find('.status-select').val();
 
-    </script>
-    {{-- ******************************************************
-    {{-- Send Mail  to  technician --}}
-    {{-- ****************************************************** --}}
-    <script>
-        $(document).ready(function() {
+                if (technicianId === '') {
+                    alert('⚠️ Please select a technician');
+                    return;
+                }
+
+                $.ajax({
+                    url: `/status-change/${reportId}`,
+                    method: 'PUT',
+                    data: {
+                        _token: $('meta[name="csrf-token"]').attr('content'),
+                        technician_id: technicianId,
+                        status: status
+                    },
+                    success: function(response) {
+                        alert('👨‍🔧 Technician updated & status logged!');
+                    },
+                    error: function(xhr) {
+                        alert('❌ Something went wrong while updating technician!');
+                        console.log(xhr.responseText);
+                    }
+                });
+            });
+
+            // ============================================
+            // Send Mail to Technician
+            // ============================================
             $('.send-mail-btn').on('click', function(e) {
                 e.preventDefault();
 
@@ -430,60 +395,17 @@
                     }
                 });
             });
-        });
-    </script>
 
-    {{-- ****************************************************** --}}
-    {{-- Alert msg for every Status Change --}}
-    {{-- ****************************************************** --}}
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            document.querySelectorAll(".status-select").forEach(select => {
-                select.addEventListener("change", function() {
-                    const reportId = this.dataset.id;
-                    const status = this.value;
-                    console.log(status);
-
-                    if (status === '') return;
-
-                    // ✅ AJAX রিকোয়েস্ট পাঠানো
-                    fetch(`/reports/${reportId}/status-update`, {
-                            method: 'POST',
-                            headers: {
-                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify({
-                                status
-                            })
-                        })
-                        .then(res => res.json())
-                        .then(data => {
-                            console.log(data);
-                            if (data.success) {
-                                alert(data.message);
-                            } else {
-                                alert("Failed to update status!");
-                            }
-                        })
-                        .catch(err => console.error(err));
-                });
-            });
-        });
-    </script>
-    {{-- ************************************************************** --}}
-    {{-- 📧 Send Email to Client when Technician Selected --}}
-    {{-- ************************************************************** --}}
-    <script>
-        $(document).ready(function() {
-
+            // ============================================
+            // Assign Technician and Send Email to Client
+            // ============================================
             $('.technician-select').on('change', function() {
                 let reportId = $(this).data('id');
                 let technicianId = $(this).val();
 
-                if (technicianId === '') return; // কিছু না সিলেক্ট করলে কিছুই করবে না
+                if (technicianId === '') return;
 
-                // লোডিং ইফেক্ট
+                // Loading effect
                 let selectBox = $(this);
                 selectBox.prop('disabled', true);
 
@@ -491,7 +413,6 @@
                     url: `/assign-technician/${reportId}/${technicianId}`,
                     method: 'GET',
                     success: function(response) {
-                        // ✅ টেকনিশিয়ানের নাম alert-এ দেখাও
                         alert('✅ Technician "' + response.technician_name +
                             '" has been assigned and email sent to user!');
                         selectBox.prop('disabled', false);
@@ -506,63 +427,8 @@
                     }
                 });
             });
-
         });
     </script>
-
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            document.querySelectorAll(".status-select").forEach(select => {
-                select.addEventListener("change", function() {
-                    const reportId = this.dataset.id;
-                    const status = this.value;
-
-                    if (status === '') return;
-
-                    fetch(`/reports/${reportId}/status-update`, {
-                            method: 'POST',
-                            headers: {
-                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify({
-                                status
-                            })
-                        })
-                        .then(res => res.json())
-                        .then(data => {
-                            if (data.success) {
-                                // ✅ সুন্দর popup দেখাও
-                                Swal.fire({
-                                    icon: 'success',
-                                    title: 'Success!',
-                                    text: data.message,
-                                    showConfirmButton: false,
-                                    timer: 2500
-                                });
-                            } else {
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Failed!',
-                                    text: 'Status update failed!',
-                                });
-                            }
-                        })
-                        .catch(err => {
-                            console.error(err);
-                            Swal.fire({
-                                icon: 'error',
-                                title: 'Error!',
-                                text: 'Something went wrong!',
-                            });
-                        });
-                });
-            });
-        });
-    </script>
-
-
-
 </body>
 
 </html>

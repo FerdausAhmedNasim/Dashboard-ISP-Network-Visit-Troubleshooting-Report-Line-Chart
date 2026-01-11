@@ -133,7 +133,6 @@
                                         <th>Contact Number</th>
                                         <th>Issue Category</th>
                                         <th>Status</th>
-                                        </th>
                                         <th>Priority</th>
                                     </tr>
                                 </thead>
